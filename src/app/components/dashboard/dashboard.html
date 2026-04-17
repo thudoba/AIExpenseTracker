@@ -1,0 +1,163 @@
+  <div class="container mt-4">
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <mat-card class="balance-card">
+        <mat-card-content>
+          <div class="text-muted small fw-bold">CURRENT BALANCE</div>
+          <h2 [ngClass]="netBalance() >= 0 ? 'text-success' : 'text-danger'">
+            {{ netBalance() | currency }}
+          </h2>
+        </mat-card-content>
+      </mat-card>
+    </div>
+    </div>
+<div class="mt-3">
+  <p><strong>Budget:</strong> {{ monthlyBudget() | currency }}</p>
+  <p><strong>Spent:</strong> {{ totalExpenses() | currency }}</p>
+
+  @if (totalExpenses() > monthlyBudget()) {
+    <div class="alert alert-danger">
+      Budget exceeded!
+    </div>
+  }
+</div>
+<div class="row mt-4">
+  
+  <div class="col-md-6">
+    <mat-card class="p-3">
+      <h5 class="text-center">Spending by Category</h5>
+      <canvas id="pieCanvas"></canvas>
+    </mat-card>
+  </div>
+
+  <div class="col-md-6">
+    <mat-card class="p-3">
+      <h5 class="text-center">Income vs Expense</h5>
+      <canvas id="barCanvas"></canvas>
+    </mat-card>
+  </div>
+
+</div>
+
+  <mat-card class="mb-5 shadow-sm">
+    <mat-card-header class="bg-primary text-white p-3 rounded-top">
+      <mat-card-title>Add New Transaction</mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content class="pt-4">
+      <form (ngSubmit)="onSubmit(transactionForm)" #transactionForm="ngForm">
+        <div class="row g-3">
+          
+          <div class="col-12 mb-3">
+            <mat-radio-group name="type" [(ngModel)]="newTransaction.type" color="primary">
+              <mat-radio-button value="expense" class="me-3">Expense</mat-radio-button>
+              <mat-radio-button value="income">Income</mat-radio-button>
+            </mat-radio-group>
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Amount</mat-label>
+              <input matInput type="number" name="amount" [(ngModel)]="newTransaction.amount" required>
+              <span matPrefix>$&nbsp;</span>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Category</mat-label>
+              <mat-select name="category" [(ngModel)]="newTransaction.category" required>
+                @for (cat of categories; track cat) {
+                  <mat-option [value]="cat">{{ cat }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Choose a date</mat-label>
+              <input matInput [matDatepicker]="picker" name="date" [(ngModel)]="newTransaction.date" required>
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-6 col-lg-3">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Notes</mat-label>
+              <input matInput name="notes" [(ngModel)]="newTransaction.notes">
+            </mat-form-field>
+          </div>
+
+          <div class="col-12 text-end">
+            <button mat-raised-button color="primary" type="submit" [disabled]="!transactionForm.valid">
+              <mat-icon>add</mat-icon> Save Transaction
+            </button>
+          </div>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white py-3 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <h5 class="mb-0 fw-bold">Recent Activity</h5>
+      
+      <div class="col-md-4">
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+          <input 
+            type="text" 
+            class="form-control border-start-0 bg-light" 
+            placeholder="Search transactions..." 
+            (input)="updateSearch($event)">
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Type</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of filteredTransactions(); track t.id) {
+            <tr>
+              <td>{{ t.date | date:'shortDate' }}</td>
+              <td>{{ t.category }}</td>
+              <td [class.text-success]="t.type === 'income'" [class.text-danger]="t.type === 'expense'" class="fw-bold">
+                {{ t.type === 'income' ? '+' : '-' }}{{ t.amount | currency }}
+              </td>
+              <td>
+                <span class="badge" [class.bg-success]="t.type === 'income'" [class.bg-danger]="t.type === 'expense'">
+                  {{ t.type | uppercase }}
+                </span>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-primary me-2" (click)="onEdit(t)">
+                  Edit
+                </button>
+                <button class="btn btn-sm btn-outline-danger" (click)="onDelete(t.id!)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center py-5 text-muted">
+                <p class="mb-0">No transactions found. Try a different search or add one above!</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>

@@ -1,0 +1,58 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <i class="bi bi-bank me-2"></i> ExpenseTracker Pro
+    </a>
+    
+    <div class="navbar-nav ms-auto d-flex align-items-center">
+      <span class="nav-link active me-3">
+        Welcome, Guest User
+      </span>
+      <button class="btn btn-outline-light btn-sm" (click)="authService.logout()">
+        Logout
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  
+  @if (editingTransaction()) {
+    <div class="card mb-4 border-warning shadow-sm">
+      <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Edit Transaction</h5>
+        <button type="button" class="btn-close" (click)="cancelEdit()"></button>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Amount</label>
+            <input type="number" class="form-control" [(ngModel)]="editingTransaction()!.amount">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Notes</label>
+            <input type="text" class="form-control" [(ngModel)]="editingTransaction()!.notes">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Type</label>
+            <select class="form-select" [(ngModel)]="editingTransaction()!.type">
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <button class="btn btn-success w-100 me-2" (click)="saveUpdate()">Update</button>
+            <button class="btn btn-outline-secondary w-100" (click)="cancelEdit()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <app-dashboard (editRequested)="startEdit($event)"></app-dashboard>
+  
+</main>
+
+<footer class="text-center py-4 mt-5 border-top text-muted">
+  <p>&copy; 2026 ExpenseTracker App - Assignment 5</p>
+</footer>
